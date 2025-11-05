@@ -15,3 +15,20 @@ export async function buscarSuperHeroesPorAtributo(atributo, valor) {
 export async function obtenerSuperHeroesMayoresDe30() {
     return await SuperHeroRepository.obtenerMayoresDe30()
 }
+
+
+export async function crearSuperHeroe(datosSuperHeroe) {
+    return await SuperHeroRepository.crear(datosSuperHeroe);
+}
+
+export async function actualizarSuperHeroe(id, datosActualizados){
+    return await SuperHeroRepository.actualizarPorId(id, datosActualizados);
+}
+
+export async function eliminarSuperHeroePorId(id) {
+    return await SuperHeroRepository.eliminarPorId(id);
+}
+
+export async function eliminarSuperPorNombre(nombreSuperHeroe) {
+    return await SuperHeroRepository.eliminarPorNombre(nombreSuperHeroe);
+}

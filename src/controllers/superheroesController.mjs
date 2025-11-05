@@ -1,4 +1,4 @@
-import { obtenerSuperHeroePorId, obtenerTodosLosSuperHeroes, buscarSuperHeroesPorAtributo, obtenerSuperHeroesMayoresDe30 } from "../services/superheroesService.mjs";
+import { obtenerSuperHeroePorId, obtenerTodosLosSuperHeroes, buscarSuperHeroesPorAtributo, obtenerSuperHeroesMayoresDe30, crearSuperHeroe, actualizarSuperHeroe,eliminarSuperHeroePorId, eliminarSuperPorNombre } from "../services/superheroesService.mjs";
 import { renderizarSuperHeroe, renderizarListaSuperHeroes } from '../views/responseView.mjs';
 
 export async function ObtenerSuperHeroePorIdController(req, res) {
@@ -80,4 +80,101 @@ export async function obtenerSuperHeroesMayoresDe30Controller(req, res) {
         res.status(500).send({ mensaje: 'Error al obtener los superhéroes mayores de 30.', error: error.menssage });
     }
 
+}
+
+
+//CREAR SUPERHEROE 
+
+export async function crearSuperheroeController(req, res) {
+    try{
+
+        const {nombreSuperHeroe, nombreReal, edad, planetaOrigen, debilidad, poderes, aliados, enemigos, creador} = req.body;
+        const nuevoSuperheroe = {nombreSuperHeroe, nombreReal, edad, planetaOrigen, debilidad, poderes, aliados, enemigos, creador};
+        const superheroeCreado = await crearSuperHeroe(nuevoSuperheroe);
+        const superheroeFormateado = renderizarSuperHeroe(superheroeCreado);
+        res.status(201).json({
+            mensaje: 'Superheroe creado correctamente',
+            superheroe: superheroeFormateado
+        });
+
+    }catch (error){
+        res.status(500).send({ mensaje: 'Error al crear el superheroe', error: error.message });
+    }
+}
+
+// ACTUALIZAR SUPERHEROE
+
+export async function actualizarSuperHeroeController(req, res) {
+    try {
+
+        const {id} = req.params;
+        const datosActualizados = req.body;
+
+        const superHeroeActualizado = await actualizarSuperHeroe(id, datosActualizados);
+        const superheroeFormateado = renderizarSuperHeroe(superHeroeActualizado);
+
+        res.status(200).json({
+            mensaje: 'Superhéroe actualizado exitosamente',
+            data: superheroeFormateado
+        });
+
+    } catch(error) {
+        if (error.message === 'Superhéroe no encontrado') {
+            return res.status(404).send({ mensaje: error.message });
+        }
+        res.status(400).send({ 
+            mensaje: 'Error al actualizar el superhéroe', 
+            error: error.message 
+        });
+    }
+}
+
+// ELIMINAR POR ID
+
+export async function eliminarSuperPorIdController(req, res) {
+    try {
+        
+        const {id} = req.params;
+
+        const superheroeEliminado = await eliminarSuperHeroePorId(id);
+        const superheroeFormateado = renderizarSuperHeroe(superheroeEliminado);
+
+        res.status(200).json({
+            mensaje: 'Superhéroe eliminado por ID exitosamente',
+            data: superheroeFormateado
+        });
+
+    } catch (error) {
+
+        /* if (error.message === 'Superhéroe no encontrado') {
+            return res.status(404).send({ mensaje: error.message });
+        } */
+        res.status(500).send({ 
+            mensaje: 'Error al eliminar el superhéroe por Id', 
+            error: error.message 
+        });
+
+    }
+}
+
+// ELIMINAR POR NOMBRE
+
+export async function eliminarSuperPorNombreController(req, res) {
+    try {
+        
+        const {nombreSuperHeroe} = req.params;
+        const superheroeEliminado = await eliminarSuperPorNombre(nombreSuperHeroe);
+        const superheroeFormateado = renderizarSuperHeroe(superheroeEliminado);
+
+        res.status(200).json({
+            mensaje: 'Superhéroe eliminado por Nombre exitosamente',
+            data: superheroeFormateado
+        });
+
+    } catch (error) {
+        res.status(500).send({ 
+            mensaje: 'Error al eliminar el superhéroe por Nombre', 
+            error: error.message 
+        });
+    }
 }

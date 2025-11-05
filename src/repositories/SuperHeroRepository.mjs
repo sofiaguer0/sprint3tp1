@@ -38,6 +38,23 @@ class SuperHeroRepository extends IRepository {
         return await SuperHero.find({edad: {$gte: 30}, planetaOrigen:'Tierra', 'poderes.1':{$exists: true}});
     }
 
+     async crear(datosSuperHeroe) {
+        const nuevoSuperheroe = new SuperHero(datosSuperHeroe);
+        return await nuevoSuperheroe.save();
+    }
+     async actualizarPorId(id, datosActualizados) {
+        return await SuperHero.findByIdAndUpdate(id, datosActualizados,{new: true})
+    }
+
+     async eliminarPorId(id) {
+        return await SuperHero.findByIdAndDelete(id);
+    }
+
+    async eliminarPorNombre(nombreSuperHeroe) {
+        return await SuperHero.findOneAndDelete({ nombreSuperHeroe: new RegExp(nombreSuperHeroe, "i") });
+    }
+
 }
+
 
 export default new SuperHeroRepository();
